@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كلمة المرور — زايدني Zayidni</title><link rel="icon" href="logo.png"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#F9F8F4;color:#16232A;line-height:1.8}
+header{background:linear-gradient(135deg,#14929E,#0F7E89 55%,#07535E);color:#fff;padding:28px 20px 34px;border-radius:0 0 28px 28px;text-align:center}
+header img{width:76px;height:76px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+header h1{margin:10px 0 2px;font-size:26px}header p{margin:0;opacity:.9}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 12px 0}
+nav a{color:#0F7E89;background:#fff;border:1px solid #D7ECEC;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600}
+nav a.on{background:#0F7E89;color:#fff}
+main{max-width:760px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 6px 18px rgba(7,83,94,.08);margin-bottom:16px;white-space:pre-line}
+.card h2{margin-top:0;color:#0F7E89;white-space:normal}
+.en{direction:ltr;text-align:left}
+.cta{display:inline-block;margin-top:14px;background:#F9702A;color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:700}
+ul.f{list-style:none;padding:0;margin:0;white-space:normal}ul.f li{padding:8px 0;border-bottom:1px solid #ECEAE3}
+footer{text-align:center;color:#7A7F87;font-size:13px;padding:10px 20px 30px}</style>
+<style>.card{white-space:normal;text-align:center}input{width:100%;padding:14px;border:1px solid #D7ECEC;border-radius:14px;font-size:17px;margin:8px 0;direction:ltr;text-align:center}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:#0F7E89;color:#fff;font-size:17px;font-weight:700;margin-top:8px}
+button:disabled{opacity:.6}.ok{color:#16A34A;font-weight:700}.err{color:#E11D48;font-weight:700}.big{font-size:54px;margin:0}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><header><img src="logo.png" alt="زايدني"><h1>زايدني</h1><p>Zayidni — مزادات العراق</p></header><main>
+<section class="card" id="box"><p>لحظة…</p></section></main>
+<footer>© 2026 زايدني Zayidni</footer>
+<script>
+const SUPABASE_URL = 'https://tduhdsvncalaaxgfwsox.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_z2kzZImVr761tb35aM6YNA_pEaSAU3h';
+const box = document.getElementById('box');
+const hash = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+const type = hash.get('type') || query.get('type');
+const error = hash.get('error_description') || query.get('error_description');
+function show(html){ box.innerHTML = html; }
+if (error) {
+  show('<p class="big">⚠️</p><h2>الرابط انتهى أو انستخدم</h2><p>ارجع للتطبيق واطلب رابط جديد من «نسيت كلمة المرور».</p>');
+} else if (type === 'signup' || type === 'email_change' || type === 'magiclink') {
+  show('<p class="big">✅</p><h2>تأكد حسابك</h2><p>ارجع لتطبيق زايدني وسجّل دخول بالبريد وكلمة المرور.</p>');
+} else if (type === 'recovery') {
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { detectSessionInUrl: true, persistSession: false, flowType: 'implicit' } });
+  show('<h2>اختار كلمة مرور جديدة</h2><input id="p1" type="password" placeholder="كلمة المرور الجديدة (8 أحرف أو أكثر)" autocomplete="new-password"><input id="p2" type="password" placeholder="اكتبها مرة ثانية" autocomplete="new-password"><button id="go">حفظ</button><p id="msg"></p>');
+  document.getElementById('go').onclick = async () => {
+    const p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value, msg = document.getElementById('msg');
+    if (p1.length < 8) { msg.className = 'err'; msg.textContent = 'كلمة المرور 8 أحرف على الأقل'; return; }
+    if (p1 !== p2) { msg.className = 'err'; msg.textContent = 'الكلمتين مو نفس الشي'; return; }
+    const btn = document.getElementById('go'); btn.disabled = true; msg.textContent = '';
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    btn.disabled = false;
+    if (error) { msg.className = 'err'; msg.textContent = 'ما انحفظت: ' + error.message + ' — اطلب رابط جديد من التطبيق.'; return; }
+    show('<p class="big">✅</p><h2>تغيّرت كلمة المرور</h2><p>ارجع لتطبيق زايدني وادخل بكلمة المرور الجديدة.</p>');
+  };
+} else {
+  show('<p class="big">🔨</p><h2>زايدني</h2><p>هذي الصفحة تنفتح من رابط البريد. ارجع للتطبيق.</p><a class="cta" href="index.html">الرئيسية</a>');
+}
+</script></body></html>
